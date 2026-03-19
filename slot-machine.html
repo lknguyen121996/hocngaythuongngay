@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎰 Slot Phần Thưởng</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;600;700&family=Outfit:wght@300;500;700&display=swap');
+
+  :root {
+    --bg: #0c0c20;
+    --card: #14142f;
+    --gold: #ffd700;
+    --green: #39ff14;
+    --pink: #ff2d75;
+    --blue: #00e5ff;
+    --purple: #b44fff;
+    --text: #eeeef4;
+    --dim: #6a6a8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-x: hidden;
+    padding: 32px 0 48px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(180,79,255,0.07), transparent 50%),
+      radial-gradient(circle at 70% 80%, rgba(0,229,255,0.06), transparent 50%);
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90vw;
+    max-width: 380px;
+    gap: 0;
+  }
+
+  .title {
+    font-family: 'Bungee', cursive;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, var(--gold), #ffe680);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 0 15px rgba(255,215,0,0.25));
+  }
+
+  .sub {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  /* ── Pomodoro Card ── */
+  .pomo-card {
+    background: linear-gradient(180deg, #1a1a40, #0f0f2a);
+    border: 1.5px solid rgba(0,229,255,0.15);
+    border-radius: 28px;
+    padding: 22px 24px 20px;
+    width: 100%;
+    margin-bottom: 18px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 80px rgba(0,229,255,0.04);
+  }
+  .pomo-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 15%; right: 15%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  }
+
+  /* Setup form */
+  .pomo-setup { display: flex; flex-direction: column; gap: 10px; }
+  .pomo-setup-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .pomo-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pomo-input::placeholder { color: var(--dim); }
+  .pomo-input:focus {
+    border-color: rgba(0,229,255,0.5);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+  }
+  .pomo-duration-row { display: flex; gap: 8px; align-items: center; }
+  .pomo-input-min {
+    width: 80px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .pomo-preset-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pomo-preset {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,229,255,0.2);
+    background: transparent;
+    color: var(--dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .pomo-preset:hover, .pomo-preset.active {
+    color: var(--blue);
+    border-color: var(--blue);
+    background: rgba(0,229,255,0.08);
+  }
+  .pomo-go-btn {
+    width: 100%;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px 0;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--blue), #0099bb);
+    color: #0a0a0a;
+    box-shadow: 0 4px 18px rgba(0,229,255,0.2);
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .pomo-go-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,229,255,0.35); }
+  .pomo-go-btn:active { transform: translateY(1px); }
+
+  /* Timer view */
+  .pomo-timer { display: none; flex-direction: column; }
+  .pomo-timer.active { display: flex; }
+
+  .pomo-timer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .pomo-mode-badge {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    color: var(--blue);
+    transition: all 0.3s;
+  }
+  .pomo-mode-badge.break { color: var(--green); border-color: rgba(57,255,20,0.2); background: rgba(57,255,20,0.08); }
+
+  .pomo-task-display {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    color: var(--dim);
+    text-align: right;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pomo-task-display strong { color: var(--text); font-weight: 600; }
+
+  .pomo-time {
+    font-family: 'Bungee', cursive;
+    font-size: 3.6rem;
+    text-align: center;
+    letter-spacing: 4px;
+    color: var(--blue);
+    text-shadow: 0 0 30px rgba(0,229,255,0.3);
+    line-height: 1;
+    margin: 6px 0 10px;
+    transition: color 0.5s, text-shadow 0.5s;
+  }
+  .pomo-time.break { color: var(--green); text-shadow: 0 0 30px rgba(57,255,20,0.3); }
+  .pomo-time.urgent { color: var(--pink); text-shadow: 0 0 30px rgba(255,45,117,0.4); animation: pulseUrgent 1s ease infinite; }
+  @keyframes pulseUrgent { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+  .pomo-progress-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .pomo-progress {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--blue);
+    box-shadow: 0 0 8px rgba(0,229,255,0.5);
+    transition: width 1s linear, background 0.5s;
+  }
+  .pomo-progress.break { background: var(--green); box-shadow: 0 0 8px rgba(57,255,20,0.5); }
+
+  .pomo-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pomo-btn {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pomo-start-btn {
+    flex: 1;
+    font-size: 0.78rem;
+    padding: 10px 0;
+    background: linear-gradient(135deg, var(--blue), #0099bb);
+    color: #0a0a0a;
+    box-shadow: 0 4px 18px rgba(0,229,255,0.2);
+  }
+  .pomo-start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,229,255,0.35); }
+  .pomo-start-btn.running { background: linear-gradient(135deg, #ff9933, #ffcc00); box-shadow: 0 4px 18px rgba(255,153,51,0.2); }
+  .pomo-reset-btn {
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    background: transparent;
+    color: var(--dim);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .pomo-reset-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  .pomo-skip-btn {
+    width: 100%;
+    font-size: 0.68rem;
+    padding: 7px 0;
+    background: transparent;
+    color: #444466;
+    border: 1px solid rgba(255,255,255,0.05);
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .pomo-skip-btn:hover {
+    color: #ff2d75aa;
+    border-color: rgba(255,45,117,0.2);
+    background: rgba(255,45,117,0.04);
+  }
+
+  /* Skip shame message */
+  .skip-shame {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.7;
+    color: var(--pink);
+    text-align: center;
+    padding: 0 4px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.35s, max-height 0.35s ease, margin 0.35s, padding 0.35s;
+    text-shadow: 0 0 20px rgba(255,45,117,0.5);
+    letter-spacing: 0.3px;
+  }
+  .skip-shame.show {
+    opacity: 1;
+    max-height: 160px;
+    margin: 12px 0 4px;
+    padding: 14px 12px;
+    background: rgba(255,45,117,0.07);
+    border: 1px solid rgba(255,45,117,0.2);
+    border-radius: 14px;
+  }
+
+  .pomo-sessions {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .pomo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    transition: all 0.4s;
+  }
+  .pomo-dot.done { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 6px rgba(0,229,255,0.5); }
+  .pomo-dot.done.long { background: var(--purple); border-color: var(--purple); box-shadow: 0 0 6px rgba(180,79,255,0.5); }
+
+  .pomo-nudge {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    text-align: center;
+    min-height: 16px;
+    color: var(--gold);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .pomo-nudge.show { opacity: 1; }
+
+  /* Break setup */
+  .pomo-break-setup {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .pomo-break-setup.active { display: flex; }
+  .pomo-break-hint {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .pomo-break-row { display: flex; gap: 8px; align-items: center; }
+  .pomo-break-shame {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--pink);
+    text-shadow: 0 0 16px rgba(255,45,117,0.45);
+    padding: 10px 12px;
+    background: rgba(255,45,117,0.07);
+    border: 1px solid rgba(255,45,117,0.2);
+    border-radius: 12px;
+    display: none;
+  }
+  .pomo-break-shame.show { display: block; }
+  .pomo-break-go {
+    width: 100%;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 11px 0;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--green), #22cc00);
+    color: #0a0a0a;
+    box-shadow: 0 4px 18px rgba(57,255,20,0.2);
+    transition: all 0.2s;
+  }
+  .pomo-break-go:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(57,255,20,0.35); }
+
+  .pomo-motivate {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--blue);
+    line-height: 1.6;
+    min-height: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.4s, max-height 0.4s ease, margin 0.4s, padding 0.4s;
+    letter-spacing: 0.3px;
+  }
+  .pomo-motivate.show {
+    opacity: 1;
+    max-height: 80px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 12px;
+  }
+
+  /* ── Slot Machine ── */
+  .machine {
+    background: linear-gradient(180deg, #1a1a40, #0f0f2a);
+    border: 1.5px solid rgba(255,215,0,0.15);
+    border-radius: 28px;
+    padding: 28px 24px 24px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 80px rgba(180,79,255,0.06);
+  }
+  .machine::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 15%; right: 15%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .reel-frame {
+    width: 100%;
+    height: 120px;
+    background: #08081a;
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 4px 24px rgba(0,0,0,0.7);
+    margin-bottom: 20px;
+  }
+  .reel-frame::before, .reel-frame::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 30px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .reel-frame::before { top: 0; background: linear-gradient(to bottom, #08081a, transparent); }
+  .reel-frame::after  { bottom: 0; background: linear-gradient(to top, #08081a, transparent); }
+
+  .pointer {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 0; height: 0;
+  }
+  .pointer.left {
+    left: 6px;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 10px solid var(--gold);
+    filter: drop-shadow(0 0 6px rgba(255,215,0,0.5));
+  }
+  .pointer.right {
+    right: 6px;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 10px solid var(--gold);
+    filter: drop-shadow(0 0 6px rgba(255,215,0,0.5));
+  }
+
+  .reel-strip { display: flex; flex-direction: column; will-change: transform; }
+  .reel-item {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 0 24px;
+  }
+  .reel-item .icon { font-size: 2.4rem; flex-shrink: 0; }
+  .reel-item .label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .reel-item.reward .label  { color: var(--green); }
+  .reel-item.penalty .label { color: var(--pink); }
+  .reel-item.jackpot .label { color: var(--gold); }
+  .reel-item.neutral .label { color: var(--blue); }
+
+  /* Spin button — locked state */
+  .spin-btn {
+    font-family: 'Bungee', cursive;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    padding: 14px 0;
+    width: 100%;
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    color: #0a0a0a;
+    background: linear-gradient(135deg, var(--gold), #ffe680, var(--gold));
+    box-shadow: 0 4px 24px rgba(255,215,0,0.25);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .spin-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+  .spin-btn:hover:not(:disabled)::after { transform: translateX(100%); }
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(255,215,0,0.35); }
+  .spin-btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+  .spin-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none !important;
+    filter: grayscale(0.4);
+  }
+
+  .spin-lock-hint {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-align: center;
+    color: var(--dim);
+    margin-top: 8px;
+    min-height: 16px;
+    transition: opacity 0.3s;
+  }
+  .spin-lock-hint.taunt {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: var(--pink);
+    text-shadow: 0 0 18px rgba(255,45,117,0.5);
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: rgba(255,45,117,0.07);
+    border: 1px solid rgba(255,45,117,0.25);
+    border-radius: 14px;
+    line-height: 1.5;
+  }
+
+  .result-box { margin-top: 14px; min-height: 50px; text-align: center; }
+  .result-msg {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.6;
+    opacity: 0;
+    animation: pop 0.4s 0.1s forwards;
+  }
+  .result-msg.reward  { color: var(--green);  text-shadow: 0 0 12px rgba(57,255,20,0.25); }
+  .result-msg.penalty { color: var(--pink);   text-shadow: 0 0 12px rgba(255,45,117,0.25); }
+  .result-msg.jackpot { color: var(--gold);   text-shadow: 0 0 18px rgba(255,215,0,0.4); font-size: 0.95rem; }
+  .result-msg.neutral { color: var(--blue);   text-shadow: 0 0 12px rgba(0,229,255,0.25); }
+  @keyframes pop { 0% { opacity:0; transform:scale(0.9); } 100% { opacity:1; transform:scale(1); } }
+
+  .reset-btn {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    color: var(--dim);
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 5px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+  }
+  .reset-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* Effects */
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
+  .particle { position: absolute; border-radius: 50%; opacity: 0; animation: fall linear forwards; }
+  @keyframes fall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(80vh) rotate(600deg); }
+  }
+  .flash { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; }
+  .flash.go { animation: flashBang 0.5s ease-out; }
+  @keyframes flashBang {
+    0% { opacity: 0.6; background: radial-gradient(circle, rgba(255,215,0,0.4), transparent); }
+    100% { opacity: 0; }
+  }
+  @keyframes machineShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-3px) rotate(-0.3deg); }
+    40% { transform: translateX(3px) rotate(0.3deg); }
+    60% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+  }
+  .machine.shake { animation: machineShake 0.35s ease; }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="flash" id="flash"></div>
+
+<div class="app">
+  <div class="title">🎰 QUAY THƯỞNG</div>
+  <div class="sub">Học xong · Quay ngay</div>
+
+  <!-- Pomodoro -->
+  <div class="pomo-card">
+
+    <!-- Setup Form -->
+    <div class="pomo-setup" id="pomoSetup">
+      <div>
+        <label class="pomo-setup-label">⏱ Pomodoro</label>
+        <input class="pomo-input" id="taskInput" type="text"
+               placeholder="Bạn sẽ làm gì? (vd: Ôn chương 3...)"
+               maxlength="60" />
+      </div>
+      <div>
+        <label class="pomo-setup-label">⏳ Thời gian</label>
+        <div class="pomo-duration-row">
+          <input class="pomo-input pomo-input-min" id="durationInput" type="number"
+                 value="25" min="1" max="120" oninput="onFocusDurationInput(this.value)" />
+          <span style="font-size:0.75rem;color:var(--dim);white-space:nowrap">phút</span>
+          <div class="pomo-preset-btns">
+            <button class="pomo-preset active" onclick="setPreset(this,25)">25</button>
+            <button class="pomo-preset" onclick="setPreset(this,45)">45</button>
+            <button class="pomo-preset" onclick="setPreset(this,60)">60</button>
+          </div>
+        </div>
+      </div>
+      <div class="pomo-break-shame" id="focusDurationShame" style="margin-top:2px"></div>
+      <button class="pomo-go-btn" id="pomoGoBtn" onclick="pomoStart()">▶ BẮT ĐẦU HỌC</button>
+      <div class="pomo-motivate" id="pomoMotivate"></div>
+    </div>
+
+    <!-- Timer View -->
+    <div class="pomo-timer" id="pomoTimer">
+      <div class="pomo-timer-header">
+        <span class="pomo-mode-badge" id="pomoMode">TẬP TRUNG</span>
+        <span class="pomo-task-display" id="pomoTaskDisplay"></span>
+      </div>
+      <div class="pomo-time" id="pomoTime">25:00</div>
+      <div class="pomo-progress-wrap">
+        <div class="pomo-progress" id="pomoProgress" style="width:100%"></div>
+      </div>
+      <div class="pomo-controls" id="pomoControlsWrap">
+        <button class="pomo-btn pomo-start-btn" id="pomoStartBtn" onclick="pomoToggle()">⏸ TẠM DỪNG</button>
+      </div>
+      <!-- Break duration input — shown after focus session ends -->
+      <div class="pomo-break-setup" id="pomoBreakSetup">
+        <div>
+          <label class="pomo-break-hint">🎁 Nghỉ bao lâu? (xem phần thưởng bên dưới)</label>
+          <div class="pomo-break-row">
+            <input class="pomo-input pomo-input-min" id="breakDurationInput" type="number"
+                   value="5" min="1" max="60"
+                   oninput="onBreakDurationInput(this.value)" />
+            <span style="font-size:0.75rem;color:var(--dim);white-space:nowrap">phút</span>
+          </div>
+        </div>
+        <div class="pomo-break-shame" id="breakShame"></div>
+        <button class="pomo-break-go" onclick="pomoStartBreak()">☕ BẮT ĐẦU NGHỈ</button>
+      </div>
+
+      <button class="pomo-btn pomo-skip-btn" id="pomoSkipBtn" onclick="pomoSkip()">Bỏ qua task này</button>
+      <div class="skip-shame" id="skipShame"></div>
+      <div class="pomo-sessions" id="pomoSessions"></div>
+      <div class="pomo-nudge" id="pomoNudge"></div>
+    </div>
+
+  </div>
+
+  <!-- Slot Machine -->
+  <div class="machine" id="machine">
+    <div class="reel-frame">
+      <div class="pointer left"></div>
+      <div class="pointer right"></div>
+      <div class="reel-strip" id="strip"></div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn" onclick="spin()" disabled>QUAY THƯỞNG!</button>
+    <div class="spin-lock-hint" id="spinLockHint">🔒 Hoàn thành Pomodoro để mở khoá</div>
+
+    <div class="result-box" id="resultBox"></div>
+  </div>
+</div>
+
+<script>
+// ── Slot Machine ──────────────────────────────────────────
+const ITEMS = [
+  { icon: "☕", text: "Nghỉ 10 phút, pha trà thôi!", type: "reward" },
+  { icon: "📺", text: "Xem video yêu thích 15 phút!", type: "reward" },
+  { icon: "🍫", text: "Ăn snack xứng đáng nào!", type: "reward" },
+  { icon: "🎵", text: "Nghe 3 bài nhạc yêu thích!", type: "reward" },
+  { icon: "📱", text: "Dùng điện thoại 10 phút!", type: "reward" },
+  { icon: "🎨", text: "5 phút vẽ/viết tự do!", type: "reward" },
+  { icon: "🌿", text: "Đi dạo một vòng ngắn!", type: "reward" },
+  { icon: "😂", text: "Xem clip hài cho vui!", type: "reward" },
+  { icon: "🧃", text: "Thưởng ly nước trái cây!", type: "reward" },
+  { icon: "🎮", text: "Chơi game 10 phút!", type: "reward" },
+  { icon: "🧘", text: "Nghỉ 5 phút, thở sâu~", type: "reward" },
+  { icon: "🍕", text: "Gọi đồ ăn vặt yêu thích!", type: "reward" },
+
+  { icon: "😅", text: "Mất lượt! Học thêm 1 phần nữa!", type: "penalty" },
+  { icon: "📖", text: "Mất lượt! Ôn lại phần vừa học!", type: "penalty" },
+  { icon: "✏️", text: "Mất lượt! Viết tóm tắt 3 dòng!", type: "penalty" },
+  { icon: "🧩", text: "Mất lượt! Làm 2 bài tập thêm!", type: "penalty" },
+  { icon: "📝", text: "Mất lượt! Giải thích lại cho bạn!", type: "penalty" },
+
+  { icon: "🧠", text: "Kiến thức là phần thưởng rồi!", type: "neutral" },
+  { icon: "💪", text: "Chưa trúng, nhưng bạn rất giỏi!", type: "neutral" },
+
+  { icon: "🎉", text: "JACKPOT! Nghỉ 30 phút thoải mái!", type: "jackpot", breakMins: 30 },
+  { icon: "🏆", text: "JACKPOT! Skip 1 bài tập khó nhất!", type: "jackpot" },
+];
+
+let isSpinning      = false;
+let allSlots        = [];
+let skipPenalty     = false; // true after a skip — rigged odds
+let grantedBreakMins = 0;   // break minutes granted by jackpot reward
+
+function buildStrip() {
+  const strip = document.getElementById('strip');
+  strip.innerHTML = '';
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateY(0)';
+  allSlots = [];
+  const rewards  = ITEMS.filter(i => i.type === 'reward');
+  const penalties= ITEMS.filter(i => i.type === 'penalty');
+  const neutrals = ITEMS.filter(i => i.type === 'neutral');
+  const jackpots = ITEMS.filter(i => i.type === 'jackpot');
+
+  // Normal:      jackpot 5% | neutral 10% | penalty 23% | reward 62%
+  // After skip:  jackpot 1% | neutral  4% | penalty 60% | reward 35%
+  const th = skipPenalty
+    ? { jackpot: 0.01, neutral: 0.05, penalty: 0.65 }
+    : { jackpot: 0.05, neutral: 0.15, penalty: 0.38 };
+
+  for (let i = 0; i < 60; i++) {
+    const r = Math.random();
+    let item;
+    if      (r < th.jackpot)  item = jackpots [Math.floor(Math.random() * jackpots.length)];
+    else if (r < th.neutral)  item = neutrals [Math.floor(Math.random() * neutrals.length)];
+    else if (r < th.penalty)  item = penalties[Math.floor(Math.random() * penalties.length)];
+    else                      item = rewards  [Math.floor(Math.random() * rewards.length)];
+    allSlots.push(item);
+  }
+  allSlots.forEach(item => {
+    const div = document.createElement('div');
+    div.className = `reel-item ${item.type}`;
+    div.innerHTML = `<span class="icon">${item.icon}</span><span class="label">${item.text}</span>`;
+    strip.appendChild(div);
+  });
+}
+
+function spin() {
+  if (isSpinning) return;
+  isSpinning = true;
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+  document.getElementById('resultBox').innerHTML = '';
+  const hint = document.getElementById('spinLockHint');
+  hint.textContent = '';
+  hint.classList.remove('taunt');
+  buildStrip();
+  const machine = document.getElementById('machine');
+  machine.classList.add('shake');
+  setTimeout(() => machine.classList.remove('shake'), 350);
+  const landIndex = 35 + Math.floor(Math.random() * 15);
+  const targetY = landIndex * 120;
+  const strip = document.getElementById('strip');
+  requestAnimationFrame(() => {
+    strip.style.transition = 'transform 3.5s cubic-bezier(0.15, 0.85, 0.25, 1)';
+    strip.style.transform = `translateY(-${targetY}px)`;
+  });
+  setTimeout(() => {
+    showResult(allSlots[landIndex]);
+    isSpinning  = false;
+    skipPenalty = false;
+    lockSpin();
+  }, 3700);
+}
+
+function showResult(item) {
+  document.getElementById('resultBox').innerHTML =
+    `<div class="result-msg ${item.type}">${item.icon} ${item.text}</div>`;
+  grantedBreakMins = item.breakMins || 0;
+  if (item.type === 'jackpot') {
+    document.getElementById('flash').classList.add('go');
+    setTimeout(() => document.getElementById('flash').classList.remove('go'), 500);
+    spawnParticles(['#ffd700','#ffe680','#ffaa00','#fff'], 50);
+  } else if (item.type === 'reward') {
+    spawnParticles(['#39ff14','#00e5ff','#b44fff'], 25);
+  } else if (item.type === 'penalty') {
+    spawnParticles(['#ff2d75','#ff6b9d'], 8);
+  }
+}
+
+function spawnParticles(colors, count) {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random() * 7 + 3;
+    Object.assign(p.style, {
+      width: s+'px', height: s+'px',
+      left: Math.random()*100+'%', top: '-10px',
+      background: colors[Math.floor(Math.random()*colors.length)],
+      animationDuration: (Math.random()*2+1.5)+'s',
+      animationDelay: (Math.random()*0.4)+'s',
+    });
+    c.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+function rebuild() {
+  document.getElementById('resultBox').innerHTML = '';
+  buildStrip();
+}
+
+// ── Pomodoro ──────────────────────────────────────────────
+const POMO_SHORT_BREAK = 5 * 60;
+const POMO_LONG_BREAK  = 15 * 60;
+const SESSIONS_CYCLE   = 4;
+
+// Shame messages — personalized with task name where possible
+const FOCUS_SHORT_SHAMES = [
+  m => `${m} phút? Não bạn vừa khởi động xong thì hết giờ rồi đấy.`,
+  m => `${m} phút tập trung. Quảng cáo YouTube còn dài hơn.`,
+  m => `Ồ ${m} phút thôi hả. Bạn đang học hay đang thử xem mình chịu được bao lâu?`,
+  m => `${m} phút. Vừa đủ để mở sách, nhìn một cái, rồi thấy mình xứng đáng nghỉ.`,
+  m => `Nghiêm túc đấy chứ? ${m} phút? Não cần ít nhất 25 phút để vào guồng. Bạn nghỉ trước khi bắt đầu.`,
+  m => `${m} phút học để đổi phần thưởng. Slot machine này không dành cho người lười đến mức đó đâu.`,
+  m => `Với ${m} phút, bạn chưa kịp hiểu đề bài thì đã xong rồi. Ấn tượng thật.`,
+  m => `${m} phút. Bạn có chắc là bạn đang cố học, không phải cố tìm lý do để quay slot?`,
+  _ => `Dưới 25 phút không tính là Pomodoro. Tính là... thử cho có.`,
+  _ => `Bạn biết Pomodoro là 25 phút không? Không phải "tôi tự quyết định".`,
+  m => `${m} phút. Bạn đang học hay đang chạy thử xem slot có gì?`,
+  m => `Wow, ${m} phút. Tự trọng trí tuệ của bạn đang ở đâu vậy?`,
+  m => `${m} phút học rồi đòi thưởng. Nghe như trẻ con đòi kẹo sau khi ăn một muỗng cơm.`,
+  m => `Bạn nghĩ ${m} phút là đủ nghiêm túc? Não bạn nghĩ khác đấy — nó chưa kịp tắt mạng xã hội trong đầu.`,
+  m => `${m} phút. Cái thời gian đó bạn dùng để đọc meme còn lâu hơn.`,
+  m => `Với ${m} phút, bạn chỉ kịp giả vờ học trước mặt chính mình. Và bạn biết đấy.`,
+  _ => `Đây là Pomodoro, không phải Pomodorino. 25 phút tối thiểu.`,
+  _ => `Bạn đang thương lượng với chính mình về thời gian học. Điều đó nói lên rất nhiều thứ.`,
+  _ => `Giảm thời gian học không làm task dễ hơn. Nó chỉ làm bạn tệ hơn nhanh hơn thôi.`,
+  _ => `Ngưỡng 25 phút không phải ngẫu nhiên. Nhưng thôi, bạn chắc có lý do riêng. Lý do gì nhỉ?`,
+];
+
+const BREAK_SHAMES = [
+  m => `${m} phút? Bạn vừa học hay vừa chạy marathon mà cần nghỉ lâu vậy?`,
+  m => `Nghỉ ${m} phút thì còn gọi là Pomodoro không hay gọi là ngủ ngày?`,
+  m => `${m} phút. Thú vị đấy. Sau đó bạn còn nhớ mình đang học gì không?`,
+  m => `Phần thưởng tối đa là 15 phút. ${m} phút là tự thưởng chui — không hợp lệ đâu nhé.`,
+  m => `Ồ ${m} phút nghỉ. Não bạn cần nghỉ nhiều thế vì nó đang làm việc hay vì nó chưa làm gì?`,
+  m => `${m} phút. Người ta gọi đó là "nghỉ". Bạn gọi đó là gì thì tuỳ, nhưng đừng gọi là kỷ luật.`,
+  m => `Xin lỗi — slot chỉ thưởng tối đa 15 phút. ${m} phút là bạn tự thêm phần thưởng cho mình. Nghe có vẻ quen.`,
+  m => `${m} phút nghỉ sau mỗi 25 phút học. Vậy tỉ lệ học/nghỉ của bạn là... hãy tự tính đi.`,
+  m => `${m} phút. Slot thưởng cao nhất là 30 phút cho JACKPOT. Bạn vừa tự phong jackpot cho mình mà chưa quay.`,
+  m => `Nghỉ ${m} phút rồi quay lại học tiếp — nghe hay đấy. Thực tế là bạn sẽ không quay lại sau ${m} phút.`,
+  m => `${m} phút nghỉ. Não sẽ nguội hoàn toàn. Khởi động lại sẽ mất thêm 10 phút nữa. Toán học không nói dối.`,
+  m => `Bạn vừa học xong mà đã cần nghỉ ${m} phút. Bạn học hay bạn chiến đấu với chính mình vậy?`,
+  m => `${m} phút. Bạn có biết ${m} phút là đủ để xem hết 2 tập TikTok không? Não bạn biết đấy.`,
+  m => `Slot không thưởng quá 15 phút có lý do của nó. ${m} phút là bạn đang tự huỷ hoại những gì vừa học.`,
+  _ => `Trên 15 phút không được. Đây là giới hạn. Không phải gợi ý.`,
+  _ => `Bạn đang mặc cả với một cái app. Và bạn đang thua.`,
+];
+
+const MOTIVATES = [
+  '💡 Task mới, cơ hội mới. Lần này làm xong đi.',
+  '🎯 Viết task rõ ràng vào — não sẽ nghiêm túc hơn.',
+  '⚡ 25 phút thôi. Bạn làm được.',
+  '🧠 Focus ngắn, hiệu quả cao. Bắt đầu thôi.',
+  '🔑 Không cần hoàn hảo. Cần bắt đầu.',
+  '🌱 Mỗi pomodoro là một viên gạch. Xây đi.',
+  '🚀 Task tiếp theo đang chờ bạn hoàn thành nó.',
+  '✨ Phiên trước xong rồi. Phiên này cũng xong được.',
+];
+
+const SKIP_SHAMES = [
+  // Task-specific
+  t  => `"${t}" khó quá hả? Hay là bạn khó quá?`,
+  t  => `Skip "${t}" rồi. Muốn thêm vào danh sách "Việc sẽ làm mãi mãi" không?`,
+  t  => `Không sao đâu, đối thủ của bạn vừa xong "${t}" rồi đó. Chắc họ cũng mệt.`,
+  t  => `Bạn vừa thua chính mình ở "${t}". Cảm giác quen không?`,
+  t  => `Thế thì "${t}" sẽ tự làm một mình hả? Ước gì được.`,
+  t  => `"${t}" không phải thứ duy nhất bạn bỏ dở đâu, nhỉ?`,
+  t  => `"${t}" — một ngày nào đó. Như mọi thứ khác. Một ngày nào đó.`,
+  t  => `Bạn đặt tên task là "${t}" cho oai, rồi bỏ cho nó chết một mình.`,
+  t  => `"${t}" vẫn đang chờ đấy. Nó có cả đời để chờ. Bạn thì không.`,
+  t  => `Lần sau đừng đặt tên task nữa. Đặt tên rồi skip trông buồn lắm.`,
+  t  => `"${t}" biết bạn sẽ skip từ đầu rồi. Nó chỉ không nói thôi.`,
+  t  => `Bạn nhìn "${t}" rồi quyết định không. Nó nhìn lại bạn và cũng không ngạc nhiên.`,
+  t  => `"${t}" sẽ xuất hiện lại trong danh sách task tuần sau. Và tuần sau nữa. Bạn biết điều đó.`,
+  t  => `Bao nhiêu task như "${t}" đã chết trong im lặng vì bạn? Đừng đếm — sẽ buồn lắm.`,
+  t  => `"${t}" không khó hơn bạn nghĩ đâu. Nó chỉ đòi hỏi bạn phải thật sự cố — đó mới là vấn đề.`,
+  t  => `Bạn đặt tên, bấm bắt đầu, rồi bỏ. "${t}" chứng kiến hết. Thấy tội chưa?`,
+  // Generic savage
+  _  => `Congratulations! CV vừa thêm được mục: "Chuyên gia bỏ cuộc".`,
+  _  => `Thật ra skip nhiều cũng là một kỹ năng. Kỹ năng của người không tới đâu.`,
+  _  => `Bao nhiêu lần rồi nhỉ? Bạn có đếm không hay đã bỏ luôn cái việc đếm đó?`,
+  _  => `Không sao, phiên bản tốt hơn của bạn sẽ làm việc này. Như mọi thứ khác bạn đã hứa.`,
+  _  => `Mình cứ tưởng lần này bạn khác. Thôi kệ.`,
+  _  => `Deadline không skip bạn đâu. Chỉ bạn mới skip thôi.`,
+  _  => `Sáng tạo nhỉ — bỏ cuộc trước khi bắt đầu đã khó, bạn làm được sau khi bắt đầu rồi.`,
+  _  => `Bạn vừa thua một cái hẹn với chính mình. Loại hẹn không ai biết ngoài bạn.`,
+  _  => `Không ai thất vọng đâu. Vì không ai kỳ vọng nữa rồi.`,
+  _  => `Ước mơ vẫn ở đó. Bạn thì đang ở đây. Khoảng cách ngày càng xa.`,
+  _  => `Nghiêm túc mà hỏi: bạn skip vì mệt, hay vì quen rồi?`,
+  _  => `Cứ đà này, "cố gắng" sẽ chỉ còn là thứ bạn gõ vào caption Instagram.`,
+  _  => `Người ta sợ thất bại. Bạn thì thoải mái với nó rồi. Đó là điều đáng lo hơn.`,
+  _  => `Bạn không lười. Bạn chỉ đang rất, rất kiên định với việc không làm gì.`,
+  _  => `Thở sâu đi. Rồi nhìn lại xem mình vừa làm gì. Xong thở tiếp.`,
+  _  => `Skip không giải quyết được việc. Nó chỉ dời việc sang phiên bản tương lai của bạn — người đó cũng sẽ muốn skip tiếp.`,
+  _  => `Bạn biết phần tệ nhất không? Task đó không khó. Bạn chỉ không muốn thôi.`,
+  _  => `Bạn đang thua chính mình theo thời gian thực. Không ai xem, không ai biết — chỉ bạn và sự thật đó.`,
+  _  => `Mỗi lần skip là bạn đang luyện não quen với việc bỏ cuộc. Chúc mừng — bạn đang rất thành thục.`,
+  _  => `Phiên bản tương lai của bạn sẽ nhớ khoảnh khắc này. Và nó sẽ hiểu tại sao mọi thứ khó hơn.`,
+  _  => `Bạn có biết cảm giác nhìn lại và hối hận không? Nó bắt đầu từ những khoảnh khắc như thế này.`,
+  _  => `Không có ai phán xét bạn cả. Đó là vấn đề — đôi khi cần có ai đó phán xét mới chịu làm.`,
+  _  => `Bạn skip không phải vì khó. Vì nếu khó thật, bạn đã tìm cách. Bạn skip vì... thích vậy.`,
+  _  => `Kỷ luật không phải cảm xúc. Nó là lựa chọn. Bạn vừa chọn rồi — chọn không.`,
+  _  => `Những người giỏi hơn bạn cũng cảm thấy muốn skip. Họ không làm vậy. Đó là lý do họ giỏi hơn.`,
+];
+
+let pomoTimer    = null;
+let pomoSeconds  = 0;
+let pomoTotal    = 0;
+let pomoIsBreak  = false;
+let pomoRunning  = false;
+let pomoSessions = 0;
+let pomoTaskName = '';
+let spinUnlocked = false;
+
+function setPreset(btn, val) {
+  document.getElementById('durationInput').value = val;
+  document.querySelectorAll('.pomo-preset').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function pomoStart() {
+  const taskRaw = document.getElementById('taskInput').value.trim();
+  const mins    = parseInt(document.getElementById('durationInput').value) || 25;
+  pomoTaskName  = taskRaw || 'Task của bạn';
+
+  pomoIsBreak  = false;
+  pomoTotal    = Math.min(Math.max(mins, 1), 120) * 60;
+  pomoSeconds  = pomoTotal;
+  pomoRunning  = false;
+
+  document.getElementById('pomoSetup').style.display = 'none';
+  const timerEl = document.getElementById('pomoTimer');
+  timerEl.classList.add('active');
+
+  const taskDisplay = document.getElementById('pomoTaskDisplay');
+  taskDisplay.innerHTML = `<strong>${pomoTaskName}</strong>`;
+
+  document.getElementById('skipShame').classList.remove('show');
+  document.getElementById('pomoNudge').classList.remove('show');
+  lockSpin();
+
+  pomoUpdateUI();
+  pomoRenderSessions();
+  // Auto-start
+  pomoToggle();
+}
+
+function pomoToggle() {
+  const btn = document.getElementById('pomoStartBtn');
+  if (pomoRunning) {
+    clearInterval(pomoTimer);
+    pomoRunning = false;
+    btn.textContent = '▶ TIẾP TỤC';
+    btn.classList.remove('running');
+  } else {
+    pomoRunning = true;
+    btn.textContent = '⏸ TẠM DỪNG';
+    btn.classList.add('running');
+    pomoTimer = setInterval(() => {
+      pomoSeconds--;
+      pomoUpdateUI();
+      if (pomoSeconds <= 0) {
+        clearInterval(pomoTimer);
+        pomoRunning = false;
+        pomoOnComplete();
+      }
+    }, 1000);
+  }
+}
+
+function pomoOnComplete() {
+  const btn   = document.getElementById('pomoStartBtn');
+  const nudge = document.getElementById('pomoNudge');
+
+  if (!pomoIsBreak) {
+    // Focus done → unlock spin
+    pomoSessions = (pomoSessions % SESSIONS_CYCLE) + 1;
+    pomoRenderSessions();
+    unlockSpin();
+    nudge.textContent = '🎉 Xong! Quay thưởng rồi nghỉ nha!';
+    nudge.classList.add('show');
+    spawnParticles(['#00e5ff','#b44fff','#ffd700'], 20);
+
+    pomoIsBreak = true;
+    btn.textContent = '▶ TIẾP TỤC';
+    btn.classList.remove('running');
+    document.getElementById('pomoSkipBtn').textContent = 'Bỏ qua nghỉ — tiếp tục ngay';
+    document.getElementById('skipShame').classList.remove('show');
+
+    // Show break duration input
+    const breakSetup = document.getElementById('pomoBreakSetup');
+    breakSetup.classList.add('active');
+    const breakInput = document.getElementById('breakDurationInput');
+    const shameEl    = document.getElementById('breakShame');
+    const goBtn      = breakSetup.querySelector('.pomo-break-go');
+    if (grantedBreakMins > 0) {
+      breakInput.value = grantedBreakMins;
+      breakInput.dataset.jackpot = '1';
+      shameEl.classList.remove('show');
+      goBtn.disabled = false;
+      goBtn.style.opacity = '';
+      goBtn.style.cursor = '';
+      shameEl.textContent = `🎉 Jackpot cho phép nghỉ ${grantedBreakMins} phút! Tận hưởng đi.`;
+      shameEl.style.color = 'var(--gold)';
+      shameEl.style.background = 'rgba(255,215,0,0.07)';
+      shameEl.style.borderColor = 'rgba(255,215,0,0.25)';
+      shameEl.style.textShadow = '0 0 16px rgba(255,215,0,0.4)';
+      shameEl.classList.add('show');
+    } else {
+      breakInput.value = 5;
+      breakInput.dataset.jackpot = '';
+      shameEl.classList.remove('show');
+      shameEl.style.color = '';
+      shameEl.style.background = '';
+      shameEl.style.borderColor = '';
+      shameEl.style.textShadow = '';
+    }
+    // Hide main controls while choosing break duration
+    document.getElementById('pomoControlsWrap').style.display = 'none';
+    document.getElementById('pomoSkipBtn').style.display = 'none';
+  } else {
+    // Break done
+    nudge.textContent = '💪 Hết nghỉ rồi! Bắt đầu task mới nha!';
+    nudge.classList.add('show');
+    setTimeout(() => {
+      nudge.classList.remove('show');
+      pomoBackToSetup();
+      requestAnimationFrame(() => {
+        const motivate = document.getElementById('pomoMotivate');
+        motivate.textContent = MOTIVATES[Math.floor(Math.random() * MOTIVATES.length)];
+        motivate.classList.add('show');
+      });
+    }, 3000);
+    pomoIsBreak = false;
+    btn.classList.remove('running');
+  }
+  pomoUpdateUI();
+}
+
+function pomoSkip() {
+  clearInterval(pomoTimer);
+  pomoRunning = false;
+
+  const btn     = document.getElementById('pomoStartBtn');
+  const skipBtn = document.getElementById('pomoSkipBtn');
+
+  if (pomoIsBreak) {
+    // Skipping break — respect the flow, go back to setup
+    const nudge = document.getElementById('pomoNudge');
+    nudge.textContent = '🔥 Flow không dừng — task mới đi!';
+    nudge.classList.add('show');
+    setTimeout(() => { nudge.classList.remove('show'); }, 2000);
+    setTimeout(() => pomoBackToSetup(), 1200);
+    return;
+  }
+
+  // Skipping focus session — shame then redirect to setup
+  skipPenalty = true;
+  unlockSpin('😈 Tự trọng đã cạn — nhưng được thôi, quay đi. Cầu may đó.');
+
+  const fn   = SKIP_SHAMES[Math.floor(Math.random() * SKIP_SHAMES.length)];
+  const msg  = fn(pomoTaskName);
+
+  // Go back to setup immediately, show shame there
+  pomoBackToSetup();
+  requestAnimationFrame(() => {
+    const motivate = document.getElementById('pomoMotivate');
+    motivate.textContent = msg;
+    motivate.style.color = 'var(--pink)';
+    motivate.style.background = 'rgba(255,45,117,0.07)';
+    motivate.style.borderColor = 'rgba(255,45,117,0.2)';
+    motivate.classList.add('show');
+  });
+}
+
+function pomoBackToSetup() {
+  clearInterval(pomoTimer);
+  pomoRunning = false;
+  pomoIsBreak = false;
+
+  document.getElementById('pomoTimer').classList.remove('active');
+  document.getElementById('pomoSetup').style.display = '';
+  document.getElementById('skipShame').classList.remove('show');
+  document.getElementById('pomoNudge').classList.remove('show');
+  document.getElementById('pomoSkipBtn').textContent = 'Bỏ qua task này';
+  document.getElementById('pomoSkipBtn').disabled = false;
+  document.getElementById('pomoSkipBtn').style.display = '';
+  document.getElementById('pomoBreakSetup').classList.remove('active');
+  document.getElementById('pomoControlsWrap').style.display = '';
+  // Reset motivate to default (will be overwritten by skip-shame or shown on complete)
+  const motivate = document.getElementById('pomoMotivate');
+  motivate.classList.remove('show');
+  motivate.style.color = '';
+  motivate.style.background = '';
+  motivate.style.borderColor = '';
+}
+
+function pomoUpdateUI() {
+  const m = String(Math.floor(pomoSeconds / 60)).padStart(2,'0');
+  const s = String(pomoSeconds % 60).padStart(2,'0');
+  const timeEl = document.getElementById('pomoTime');
+  timeEl.textContent = `${m}:${s}`;
+
+  const pct    = pomoTotal > 0 ? (pomoSeconds / pomoTotal) * 100 : 0;
+  const progEl = document.getElementById('pomoProgress');
+  progEl.style.width = pct + '%';
+
+  const modeEl = document.getElementById('pomoMode');
+  if (pomoIsBreak) {
+    timeEl.className  = 'pomo-time break';
+    progEl.className  = 'pomo-progress break';
+    modeEl.className  = 'pomo-mode-badge break';
+    modeEl.textContent= pomoTotal === POMO_LONG_BREAK ? 'NGHỈ DÀI' : 'NGHỈ NGẮN';
+  } else {
+    const urgent      = pomoSeconds <= 60 && pomoRunning;
+    timeEl.className  = 'pomo-time' + (urgent ? ' urgent' : '');
+    progEl.className  = 'pomo-progress';
+    modeEl.className  = 'pomo-mode-badge';
+    modeEl.textContent= 'TẬP TRUNG';
+  }
+}
+
+function pomoRenderSessions() {
+  const el = document.getElementById('pomoSessions');
+  el.innerHTML = '';
+  for (let i = 0; i < SESSIONS_CYCLE; i++) {
+    const d = document.createElement('div');
+    const done = i < pomoSessions;
+    const isLast = i === SESSIONS_CYCLE - 1;
+    d.className = 'pomo-dot' + (done ? ' done' + (isLast ? ' long' : '') : '');
+    el.appendChild(d);
+  }
+}
+
+function lockSpin() {
+  spinUnlocked = false;
+  const btn  = document.getElementById('spinBtn');
+  const hint = document.getElementById('spinLockHint');
+  btn.disabled = true;
+  hint.textContent = '🔒 Hoàn thành Pomodoro để mở khoá';
+  hint.classList.remove('taunt');
+}
+
+function unlockSpin(msg) {
+  spinUnlocked = true;
+  const btn  = document.getElementById('spinBtn');
+  const hint = document.getElementById('spinLockHint');
+  btn.disabled = false;
+  if (msg) {
+    hint.textContent = msg;
+    hint.classList.add('taunt');
+  } else {
+    hint.textContent = '✅ Mở khoá! Bạn đã xứng đáng rồi~';
+    hint.classList.remove('taunt');
+    setTimeout(() => { hint.textContent = ''; }, 4000);
+  }
+}
+
+function onFocusDurationInput(val) {
+  const mins  = parseInt(val) || 0;
+  const shame = document.getElementById('focusDurationShame');
+  const goBtn = document.getElementById('pomoGoBtn');
+  if (mins > 0 && mins < 25) {
+    const fn = FOCUS_SHORT_SHAMES[Math.floor(Math.random() * FOCUS_SHORT_SHAMES.length)];
+    shame.textContent = fn(mins);
+    shame.classList.add('show');
+    goBtn.style.opacity = '0.5';
+    goBtn.style.filter = 'grayscale(0.5)';
+  } else {
+    shame.classList.remove('show');
+    goBtn.style.opacity = '';
+    goBtn.style.filter = '';
+  }
+}
+
+function onBreakDurationInput(val) {
+  const mins     = parseInt(val) || 0;
+  const input    = document.getElementById('breakDurationInput');
+  const isJackpot= input.dataset.jackpot === '1';
+  const shame    = document.getElementById('breakShame');
+  const goBtn    = document.getElementById('pomoBreakSetup').querySelector('.pomo-break-go');
+  const limit    = isJackpot ? grantedBreakMins : 15;
+  if (mins > limit) {
+    const fn = BREAK_SHAMES[Math.floor(Math.random() * BREAK_SHAMES.length)];
+    shame.textContent = fn(mins);
+    shame.style.color = '';
+    shame.style.background = '';
+    shame.style.borderColor = '';
+    shame.style.textShadow = '';
+    shame.classList.add('show');
+    goBtn.disabled = true;
+    goBtn.style.opacity = '0.4';
+    goBtn.style.cursor = 'not-allowed';
+  } else {
+    shame.classList.remove('show');
+    goBtn.disabled = false;
+    goBtn.style.opacity = '';
+    goBtn.style.cursor = '';
+  }
+}
+
+function pomoStartBreak() {
+  const input    = document.getElementById('breakDurationInput');
+  const mins     = parseInt(input.value) || 5;
+  const isJackpot= input.dataset.jackpot === '1';
+  const limit    = isJackpot ? grantedBreakMins : 15;
+  if (mins > limit) return;
+  grantedBreakMins = 0; // consume the jackpot grant
+
+  pomoTotal   = mins * 60;
+  pomoSeconds = pomoTotal;
+
+  // Hide break setup, restore controls
+  document.getElementById('pomoBreakSetup').classList.remove('active');
+  document.getElementById('pomoControlsWrap').style.display = '';
+  document.getElementById('pomoSkipBtn').style.display = '';
+  document.getElementById('pomoSkipBtn').textContent = 'Bỏ qua nghỉ — tiếp tục ngay';
+
+  pomoUpdateUI();
+  pomoToggle(); // auto-start break
+}
+
+// Init
+buildStrip();
+pomoRenderSessions();
+</script>
+</body>
+</html>
